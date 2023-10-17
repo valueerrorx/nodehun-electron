@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Electron App</title>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">
+<style>
+    #editor {
+        width: 500px;
+        height: 300px;
+        margin-top: 10px;
+        padding: 4px;
+        border: 1px solid black;
+    }
+    #suggestion-menu{
+        padding: 4px;
+        background-color: #ecf5ff;
+        border: 1px solid #d3e5ff;
+        cursor: pointer;
+        border-radius: 4px;
+        box-shadow: 0px 0px 10px #00000047;
+    }
+    #suggestion-menu div {
+        font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+        font-size: 0.8em;
+        padding: 2px 6px 2px 6px;
+        transition:0.2s;
+        border-radius:4px;
+        
+    }
+    #suggestion-menu div:hover {
+        
+        box-shadow: 0px 0px 10px inset #bacbe4;
+    }
+    .highlight {
+        background-color: #ffe6e6;
+        box-shadow: 0px 0px 4px 1px #ff00004f, inset 0px 0px 4px 1px #ff00001a;
+        border-radius: 4px;
+    }
+
+</style>
+</head>
+<body>
+
+<button onclick="highlightMisspelledWords();">Check Spelling</button>
+
+
+<div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
+    <br>
+    Some editable text here with errrors... <br> 
+    linebreaks and otherr stuff in here <b>bold text</b>
+    <br><br>
+    and even moare text here.
+</div>
+<div id="suggestion-menu" style="display:none; position:fixed;"></div>
+
+<script>
+
+let currentRange  = 0
+let word 
+
+function getWord(event) {
+    event.preventDefault(); // Prevent default context menu
+    const editor = document.getElementById('editor'); // Get div element by ID
+    const tmpRange = document.caretRangeFromPoint(event.clientX, event.clientY);  // Temporary range for getting caret position
+    
+    // Get the text from the editor
+    const editorText = editor.textContent || editor.innerText;
+    const offset = tmpRange.startOffset;
+    const textNode = tmpRange.startContainer;
+    const nodeText = textNode.textContent || "";
+
+    // Regex to match word characters and adjacent punctuation
+    const wordWithPunctRegex = /[\w]+[\.,;!?]?$/;
+
+    // Extract the word surrounding the caret position with punctuation
+    const leftTextMatch = nodeText.slice(0, offset).match(wordWithPunctRegex);
+    const leftText = leftTextMatch ? leftTextMatch[0] : "";
+    const rightText = nodeText.slice(offset).split(/\s|[\.,;!?]/)[0];
+    word = leftText + rightText;
+
+    // Update the currentRange to include adjacent punctuation
+    const startOffset = Math.max(offset - leftText.length, 0);
+    const endOffset = Math.min(offset + rightText.length, nodeText.length);
+
+    currentRange = document.createRange();
+    currentRange.setStart(textNode, startOffset);
+    currentRange.setEnd(textNode, endOffset);
+
+    if (word) {
+        let response = ipcRenderer.sendSync('checkword', word);
+        if (response.suggestions === null) {
+            console.log(`no suggestions for >>${word}<<`);
+            return;
+        }
+        showSuggestions(event.clientX, event.clientY, response.suggestions);
+        console.log(response);
+    }
+}
+
+
+// Function to display suggestions
+function showSuggestions(x, y, suggestions) {
+    const menu = document.getElementById("suggestion-menu");
+    menu.style.display = "block";
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+
+    // Clear existing menu items
+    menu.innerHTML = '';
+
+    // Populate new suggestions
+    suggestions.forEach(suggestion => {
+        const item = document.createElement("div");
+        item.innerHTML = suggestion;
+        item.onclick = () => { 
+            // Do something with the clicked suggestion
+            console.log(`Clicked suggestion: ${suggestion}`);
+            replaceWord(suggestion);
+            menu.style.display = "none"; // Hide menu after selection
+        };
+        menu.appendChild(item);
+    });
+}
+
+
+// In your replaceWord function, use that stored range
+function replacetWord(suggestion) {
+  if (currentRange) {
+    const { startContainer, startOffset, endOffset } = currentRange;
+    const beforeWord = startContainer.textContent.substring(0, startOffset);
+    const afterWord = startContainer.textContent.substring(endOffset);
+    startContainer.textContent = beforeWord + suggestion + afterWord;
+    // Reset the range
+    currentRange.setStart(startContainer, startOffset);
+    currentRange.setEnd(startContainer, startOffset + suggestion.length);
+  }
+}
+
+
+function replaceWord(suggestion) {
+  if (currentRange) {
+    const { startContainer, startOffset, endOffset } = currentRange;
+
+    // Extract word boundaries using regex to consider special characters
+    const regex = /\b\w+\b/g;
+    let match;
+    let startWordOffset = 0, endWordOffset = 0;
+
+    while (match = regex.exec(startContainer.textContent)) {
+      if (startOffset <= match.index + match[0].length && endOffset >= match.index) {
+        startWordOffset = match.index;
+        endWordOffset = match.index + match[0].length;
+        break;
+      }
+    }
+
+    // Replace the word
+    const beforeWord = startContainer.textContent.substring(0, startWordOffset);
+    const afterWord = startContainer.textContent.substring(endWordOffset);
+    startContainer.textContent = beforeWord + suggestion + afterWord;
+
+    // Update the range to select the newly inserted word
+    currentRange.setStart(startContainer, startWordOffset);
+    currentRange.setEnd(startContainer, startWordOffset + suggestion.length);
+
+    // Remove highlight
+    let node = startContainer;
+    while (node && !node.classList?.contains('highlight')) {
+      node = node.parentNode;
+    }
+
+    if (node && node.classList.contains('highlight')) {
+      node.outerHTML = node.innerHTML;
+    }
+  }
+}
+
+
+
+// Hide suggestion menu when clicking elsewhere
+document.addEventListener('click', function(event) {
+    const menu = document.getElementById("suggestion-menu");
+     menu.style.display = "none";
+});
+
+
+
+function sendSelectedText() {
+    const editor = document.getElementById('editor');
+    const selection = window.getSelection();
+    const range = selection.getRangeAt(0);
+    const fragment = range.cloneContents();
+    const div = document.createElement('div');
+    div.appendChild(fragment);
+    const selectedText = div.textContent || div.innerText;
+    
+    // Send to backend if text is selected
+    if (selectedText) {
+        let response = ipcRenderer.sendSync('checktext', selectedText);
+        console.log(response)
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+let counter = 0;
+
+async function highlightMisspelledWords() {
+  const editor = document.getElementById('editor');
+  
+  // Remove all previous highlights
+  const highlights = document.querySelectorAll('.highlight');
+  highlights.forEach(el => {
+    el.outerHTML = el.innerHTML;
+  });
+
+  const text = editor.textContent || editor.innerText;
+  const response = ipcRenderer.sendSync('checktext', text);
+  const misspelledWords = response.misspelledWords;
+  console.log(misspelledWords)
+
+  if (!misspelledWords.length) return;
+
+  let html = editor.innerHTML;
+  misspelledWords.forEach(word => {
+    const cleanWord = word.replace(/[^\w\s]|_/g, "");
+    const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');
+    html = html.replace(regex, `<span class='highlight' id='highlight-${counter}'>${cleanWord}</span>`);
+    counter++;
+  });
+
+  editor.innerHTML = html;
+}
+
+
+
+
+function removeHighlight(id) {
+  const span = document.getElementById(id);
+  if (span) {
+    const parent = span.parentNode;
+    while (span.firstChild) {
+      parent.insertBefore(span.firstChild, span);
+    }
+    parent.removeChild(span);
+  }
+}
+
+
+
+
+</script>
+</body>
+</html>
