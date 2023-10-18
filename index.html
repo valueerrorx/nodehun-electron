@@ -47,11 +47,12 @@
         width: 100%;
         height: 1px;
         background: lightcoral; /* Light red color */
-        box-shadow: 0 0 5px lightcoral, 0 0 10px lightcoral, 0 0 20px lightcoral, 0 0 40px lightcoral;
+        box-shadow: 0 0 5px lightcoral;
     }
     table, th, td {
         border: 1px solid black;
         border-collapse: collapse;
+        padding:2px;
     }
 
 </style>
@@ -62,12 +63,9 @@
 
 
 <div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
-  errror       errrors...    errror
-</div>
-<div id="suggestion-menu" style="display:none; position:fixed;"></div>
-
-
-    <!-- <br>
+  errror       errrors...    errror <br>
+  horrdor     horrorss.  horrorr... horrdor <br>
+  <br>
     Some editable text here with errrors... <br> 
     linebreaks and otherr stuff in here <b>bold text</b>
     <br><br>
@@ -75,12 +73,18 @@
     <br>
     And now a Table:
     <table>
-        <tr>            <td>1,1</td>            <td>1,2</td>        </tr>
+        <tr>            <td> First row </td>            <td> First roww </td>        </tr>
         <tr>            <td>2,1</td>            <td>2,2</td>        </tr>
         <tr>            <td>3,1</td>            <td>3,2</td>        </tr>
         <tr>            <td>4,1</td>            <td>4,2</td>        </tr>
     </table>
-    And some other errrors... errror? <b>errror</b> nothhing to see here! -->
+    And some other errrors... errror? <b>errror</b> nothhing to see here! 
+    <br><br>
+
+</div>
+<div id="suggestion-menu" style="display:none; position:fixed;"></div>
+
+
 
 
 
