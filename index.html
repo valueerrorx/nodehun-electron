@@ -13,7 +13,7 @@
     }
     #suggestion-menu{
         padding: 4px;
-        background-color: #ecf5ff;
+        background-color: #f3f8fd;
         border: 1px solid #d3e5ff;
         cursor: pointer;
         border-radius: 4px;
@@ -28,7 +28,6 @@
         
     }
     #suggestion-menu div:hover {
-        
         box-shadow: 0px 0px 10px inset #bacbe4;
     }
 
@@ -46,11 +45,10 @@
         background: lightcoral; /* Light red color */
         box-shadow: 0 0 5px lightcoral, 0 0 10px lightcoral, 0 0 20px lightcoral, 0 0 40px lightcoral;
     }
-
-
-
-
-
+    table, th, td {
+        border: 1px solid black;
+        border-collapse: collapse;
+    }
 
 </style>
 </head>
@@ -65,6 +63,15 @@
     linebreaks and otherr stuff in here <b>bold text</b>
     <br><br>
     and even moare text here.
+    <br>
+    And now a Table:
+    <table>
+        <tr>            <td>1,1</td>            <td>1,2</td>        </tr>
+        <tr>            <td>2,1</td>            <td>2,2</td>        </tr>
+        <tr>            <td>3,1</td>            <td>3,2</td>        </tr>
+        <tr>            <td>4,1</td>            <td>4,2</td>        </tr>
+    </table>
+    And some other errrors... errror? <b>errror</b> nothhing to see here!
 </div>
 <div id="suggestion-menu" style="display:none; position:fixed;"></div>
 
@@ -138,18 +145,6 @@ function showSuggestions(x, y, suggestions) {
 }
 
 
-// In your replaceWord function, use that stored range
-function replacetWord(suggestion) {
-  if (currentRange) {
-    const { startContainer, startOffset, endOffset } = currentRange;
-    const beforeWord = startContainer.textContent.substring(0, startOffset);
-    const afterWord = startContainer.textContent.substring(endOffset);
-    startContainer.textContent = beforeWord + suggestion + afterWord;
-    // Reset the range
-    currentRange.setStart(startContainer, startOffset);
-    currentRange.setEnd(startContainer, startOffset + suggestion.length);
-  }
-}
 
 
 function replaceWord(suggestion) {
@@ -178,15 +173,19 @@ function replaceWord(suggestion) {
     currentRange.setStart(startContainer, startWordOffset);
     currentRange.setEnd(startContainer, startWordOffset + suggestion.length);
 
+
+
     // Remove highlight
-    let node = startContainer;
-    while (node && !node.classList?.contains('highlight')) {
-      node = node.parentNode;
+    let node = currentRange.startContainer;
+        while (node && !node.id?.startsWith('highlight-')) {
+        node = node.parentNode;
     }
 
-    if (node && node.classList.contains('highlight')) {
-      node.outerHTML = node.innerHTML;
+    if (node && node.id?.startsWith('highlight-')) {
+      removeHighlight(node.id);
     }
+
+
   }
 }
 
@@ -242,20 +241,24 @@ async function highlightMisspelledWords() {
   const text = editor.textContent || editor.innerText;
   const response = ipcRenderer.sendSync('checktext', text);
   const misspelledWords = response.misspelledWords;
-  console.log(misspelledWords)
 
   if (!misspelledWords.length) return;
 
   let html = editor.innerHTML;
-  misspelledWords.forEach(word => {
-    const cleanWord = word.replace(/[^\w\s]|_/g, "");
-    const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');
-    html = html.replace(regex, `<span class='highlight' id='highlight-${counter}'>${cleanWord}</span>`);
-    counter++;
-  });
+
+
+    misspelledWords.forEach(word => {
+        const cleanWord = word.replace(/[^\w\s]|_/g, "");
+        const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');
+        html = html.replace(regex, (match) => {
+        return `<span class='highlight' id='highlight-${counter++}'>${match}</span>`;
+        });
+    });
+
 
   editor.innerHTML = html;
 }
+
 
 
 
