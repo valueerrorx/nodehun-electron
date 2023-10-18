@@ -4,13 +4,17 @@
 <title>Electron App</title>
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">
 <style>
+
     #editor {
         width: 500px;
         height: 300px;
         margin-top: 10px;
         padding: 4px;
         border: 1px solid black;
+        overflow-y: auto;  /* Enable vertical scrolling */
+        word-wrap: break-word;  /* Allow line breaks */
     }
+
     #suggestion-menu{
         padding: 4px;
         background-color: #f3f8fd;
@@ -252,21 +256,23 @@ async function highlightMisspelledWords() {
     const response = ipcRenderer.sendSync('checktext', text);
     const misspelledWords = response.misspelledWords;
     if (!misspelledWords.length) return;
-
+    
     let html = editor.innerHTML;
    
     misspelledWords.forEach(word => {
         const cleanWord = word.replace(/[^\w\s]|_/g, "");
-        const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');
-        
+        const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');     //   "errror       errrors...    errror"   this will trigger a bug and not highlight "errrors"
+
         html = html.replace(regex, (match, offset, fullString) => {
             const prefix = fullString.lastIndexOf('<', offset);
             const suffix = fullString.indexOf('>', offset);
             
+            console.log(match, prefix, prefix)
+
             // If within a tag with an id that starts with NXTEhighlight... skip
             if (prefix > -1 && suffix > -1 && prefix < suffix) {
                 const tagContent = fullString.substring(prefix + 1, suffix);
-                if (/id=['"]NXTEhighlight-\d+['"]/.test(tagContent)) {  return match; } // Skip if already in a highlight span  
+                if (/id=['"]NXTEhighlight-/.test(tagContent)) {  return match; } // Skip if already in a highlight span
             }
             return `<span class='NXTEhighlight' id='NXTEhighlight-${uuidv4()}'>${match}</span>`;
         });
