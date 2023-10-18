@@ -11,7 +11,7 @@ let mainWindow = null;
 function createWindow() {
     mainWindow = new BrowserWindow({
         title: "My Electron App",
-        width: 800,
+        width: 1200,
         height: 600,
         webPreferences: {
             preload: `${__dirname}/preload.js`,

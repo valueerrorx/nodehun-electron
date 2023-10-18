@@ -31,11 +31,11 @@
         box-shadow: 0px 0px 10px inset #bacbe4;
     }
 
-    span.highlight {
+    span.NXTEhighlight {
         position: relative;
     }
     /* Create the glowing underline */
-    span.highlight::after {
+    span.NXTEhighlight::after {
         content: "";
         position: absolute;
         left: 0;
@@ -62,7 +62,7 @@
     Some editable text here with errrors... <br> 
     linebreaks and otherr stuff in here <b>bold text</b>
     <br><br>
-    and even moare text here.
+    and even moare text here. this one is inside a span element <span> wrongg</span>
     <br>
     And now a Table:
     <table>
@@ -173,21 +173,31 @@ function replaceWord(suggestion) {
     currentRange.setStart(startContainer, startWordOffset);
     currentRange.setEnd(startContainer, startWordOffset + suggestion.length);
 
+    // Try to locate the highlight span by its unique ID
+    const wordRange = document.createRange();
+    wordRange.setStart(currentRange.startContainer, currentRange.startOffset);
+    wordRange.setEnd(currentRange.startContainer, currentRange.endOffset);
 
-
-    // Remove highlight
-    let node = currentRange.startContainer;
-        while (node && !node.id?.startsWith('highlight-')) {
-        node = node.parentNode;
+    const spanId = getSpanIdFromRange(wordRange);
+    if (spanId) {
+      removeHighlight(spanId);
     }
-
-    if (node && node.id?.startsWith('highlight-')) {
-      removeHighlight(node.id);
-    }
-
-
   }
 }
+
+
+function getSpanIdFromRange(range) {
+  let node = range.startContainer;
+  while (node && node.nodeType !== 1) {
+    node = node.parentNode;
+  }
+  if (node && node.id && node.id.startsWith("NXTEhighlight-")) {
+    console.log(node.id)
+    return node.id;
+  }
+  return null;
+}
+
 
 
 
@@ -227,40 +237,51 @@ function sendSelectedText() {
 
 
 
-let counter = 0;
+
 
 async function highlightMisspelledWords() {
-  const editor = document.getElementById('editor');
-  
-  // Remove all previous highlights
-  const highlights = document.querySelectorAll('.highlight');
-  highlights.forEach(el => {
-    el.outerHTML = el.innerHTML;
-  });
+    const editor = document.getElementById('editor');
+    
+    // Remove all previous highlights
+    const highlights = document.querySelectorAll('.NXTEhighlight');
+    highlights.forEach(el => {
+        el.outerHTML = el.innerHTML;
+    });
 
-  const text = editor.textContent || editor.innerText;
-  const response = ipcRenderer.sendSync('checktext', text);
-  const misspelledWords = response.misspelledWords;
+    const text = editor.textContent || editor.innerText;
+    const response = ipcRenderer.sendSync('checktext', text);
+    const misspelledWords = response.misspelledWords;
+    if (!misspelledWords.length) return;
 
-  if (!misspelledWords.length) return;
-
-  let html = editor.innerHTML;
-
-
+    let html = editor.innerHTML;
+   
     misspelledWords.forEach(word => {
         const cleanWord = word.replace(/[^\w\s]|_/g, "");
         const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');
-        html = html.replace(regex, (match) => {
-        return `<span class='highlight' id='highlight-${counter++}'>${match}</span>`;
+        
+        html = html.replace(regex, (match, offset, fullString) => {
+            const prefix = fullString.lastIndexOf('<', offset);
+            const suffix = fullString.indexOf('>', offset);
+            
+            // If within a tag with an id that starts with NXTEhighlight... skip
+            if (prefix > -1 && suffix > -1 && prefix < suffix) {
+                const tagContent = fullString.substring(prefix + 1, suffix);
+                if (/id=['"]NXTEhighlight-\d+['"]/.test(tagContent)) {  return match; } // Skip if already in a highlight span  
+            }
+            return `<span class='NXTEhighlight' id='NXTEhighlight-${uuidv4()}'>${match}</span>`;
         });
     });
-
-
-  editor.innerHTML = html;
+    editor.innerHTML = html;
 }
 
 
-
+function uuidv4() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0,
+        v = c == 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
 
 
 function removeHighlight(id) {
