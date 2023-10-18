@@ -62,7 +62,12 @@
 
 
 <div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
-    <br>
+  errror       errrors...    errror
+</div>
+<div id="suggestion-menu" style="display:none; position:fixed;"></div>
+
+
+    <!-- <br>
     Some editable text here with errrors... <br> 
     linebreaks and otherr stuff in here <b>bold text</b>
     <br><br>
@@ -75,9 +80,9 @@
         <tr>            <td>3,1</td>            <td>3,2</td>        </tr>
         <tr>            <td>4,1</td>            <td>4,2</td>        </tr>
     </table>
-    And some other errrors... errror? <b>errror</b> nothhing to see here!
-</div>
-<div id="suggestion-menu" style="display:none; position:fixed;"></div>
+    And some other errrors... errror? <b>errror</b> nothhing to see here! -->
+
+
 
 <script>
 
@@ -196,7 +201,6 @@ function getSpanIdFromRange(range) {
     node = node.parentNode;
   }
   if (node && node.id && node.id.startsWith("NXTEhighlight-")) {
-    console.log(node.id)
     return node.id;
   }
   return null;
@@ -261,18 +265,16 @@ async function highlightMisspelledWords() {
    
     misspelledWords.forEach(word => {
         const cleanWord = word.replace(/[^\w\s]|_/g, "");
-        const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');     //   "errror       errrors...    errror"   this will trigger a bug and not highlight "errrors"
-
+       // const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');     //   "errror       errrors...    errror"   this will trigger a bug and not highlight "errrors"
+        const regex = new RegExp(`(?<=^|\\W)${cleanWord}(?=$|\\W)`, 'g');  // Modified regex
         html = html.replace(regex, (match, offset, fullString) => {
             const prefix = fullString.lastIndexOf('<', offset);
             const suffix = fullString.indexOf('>', offset);
-            
-            console.log(match, prefix, prefix)
-
-            // If within a tag with an id that starts with NXTEhighlight... skip
+            //  If within a tag with an id that starts with NXTEhighlight... skip
             if (prefix > -1 && suffix > -1 && prefix < suffix) {
                 const tagContent = fullString.substring(prefix + 1, suffix);
-                if (/id=['"]NXTEhighlight-/.test(tagContent)) {  return match; } // Skip if already in a highlight span
+                // Check if 'span' and 'id=NXTEhighlight' appear within the same opening tag
+                if (/^span[^>]*id=['"]NXTEhighlight-/.test(tagContent)) { return match; }   //this is already highlighted - return match only without additional span elements
             }
             return `<span class='NXTEhighlight' id='NXTEhighlight-${uuidv4()}'>${match}</span>`;
         });
