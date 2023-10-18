@@ -3,6 +3,7 @@
 <head>
 <title>Electron App</title>
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">
+<meta charset="UTF-8">
 <style>
 
     #editor {
@@ -59,17 +60,16 @@
 </head>
 <body>
 
-<button onclick="highlightMisspelledWords();">Check Spelling</button>
-
+<button onclick="checkAllWords();">Check Spelling of all Words</button>
 
 <div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
-  errror       errrors...    errror <br>
-  horrdor     horrorss.  horrorr... horrdor <br>
-  <br>
+    errror       errrors...    errror <br>
+    horrdor     horrorss.  horrorr... horrdor <br>
+    <br>
     Some editable text here with errrors... <br> 
     linebreaks and otherr stuff in here <b>bold text</b>
-    <br><br>
-    and even moare text here. this one is inside a span element <span> wrongg</span>
+    <br><br> 
+    this one is inside a span element 
     <br>
     And now a Table:
     <table>
@@ -80,11 +80,11 @@
     </table>
     And some other errrors... errror? <b>errror</b> nothhing to see here! 
     <br><br>
-
+    Ordentlich örttlich überlebenn östlich von Villach im bauhaus!
 </div>
 <div id="suggestion-menu" style="display:none; position:fixed;"></div>
 
-
+ 
 
 
 
@@ -120,6 +120,9 @@ function getWord(event) {
     currentRange = document.createRange();
     currentRange.setStart(textNode, startOffset);
     currentRange.setEnd(textNode, endOffset);
+    
+    
+    
 
     if (word) {
         let response = ipcRenderer.sendSync('checkword', word);
@@ -165,7 +168,10 @@ function replaceWord(suggestion) {
     const { startContainer, startOffset, endOffset } = currentRange;
 
     // Extract word boundaries using regex to consider special characters
-    const regex = /\b\w+\b/g;
+   // const regex = /\b\w+\b/g;
+   // const regex = /\b[a-zA-ZäöüÄÖÜ]+\b/g;
+    const regex = /(?<=^|\W)[a-zA-ZäöüÄÖÜ]+(?=\W|$)/g;
+
     let match;
     let startWordOffset = 0, endWordOffset = 0;
 
@@ -221,37 +227,47 @@ document.addEventListener('click', function(event) {
 
 
 
-function sendSelectedText() {
-    const editor = document.getElementById('editor');
-    const selection = window.getSelection();
-    const range = selection.getRangeAt(0);
-    const fragment = range.cloneContents();
-    const div = document.createElement('div');
-    div.appendChild(fragment);
-    const selectedText = div.textContent || div.innerText;
+// function sendSelectedText() {
+//     const editor = document.getElementById('editor');
+//     const selection = window.getSelection();
+//     const range = selection.getRangeAt(0);
+//     const fragment = range.cloneContents();
+//     const div = document.createElement('div');
+//     div.appendChild(fragment);
+//     const selectedText = div.textContent || div.innerText;
     
-    // Send to backend if text is selected
-    if (selectedText) {
-        let response = ipcRenderer.sendSync('checktext', selectedText);
-        console.log(response)
-    }
+//     // Send to backend if text is selected
+//     if (selectedText) {
+//         let response = ipcRenderer.sendSync('checktext', selectedText);
+//         console.log(response)
+//     }
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function checkAllWords(){
+    const editor = document.getElementById('editor');
+    const text = editor.textContent || editor.innerText;
+    const response = ipcRenderer.sendSync('checktext', text);
+    const misspelledWords = response.misspelledWords;
+    if (!misspelledWords.length) return;
+    highlightMisspelledWords(misspelledWords)
 }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-async function highlightMisspelledWords() {
+async function highlightMisspelledWords(misspelledWords) {
     const editor = document.getElementById('editor');
     
     // Remove all previous highlights
@@ -260,20 +276,31 @@ async function highlightMisspelledWords() {
         el.outerHTML = el.innerHTML;
     });
 
-    const text = editor.textContent || editor.innerText;
-    const response = ipcRenderer.sendSync('checktext', text);
-    const misspelledWords = response.misspelledWords;
-    if (!misspelledWords.length) return;
-    
     let html = editor.innerHTML;
    
+   
     misspelledWords.forEach(word => {
-        const cleanWord = word.replace(/[^\w\s]|_/g, "");
-       // const regex = new RegExp(`\\b${cleanWord}\\b`, 'g');     //   "errror       errrors...    errror"   this will trigger a bug and not highlight "errrors"
-        const regex = new RegExp(`(?<=^|\\W)${cleanWord}(?=$|\\W)`, 'g');  // Modified regex
+        const regex = new RegExp(`(?<=^|\\W)${word}(?=$|\\W)`, 'g');
+        let insideTag = false;
+        
         html = html.replace(regex, (match, offset, fullString) => {
             const prefix = fullString.lastIndexOf('<', offset);
             const suffix = fullString.indexOf('>', offset);
+
+            // Check if we're inside an HTML tag (some real words are also html tags - we need to capture that edge case)
+            for(let i = offset; i >= 0; i--){
+                if (fullString[i] === '<') {
+                    insideTag = true;
+                    break;
+                }
+                if (fullString[i] === '>') {
+                    insideTag = false;
+                    break;
+                }
+            }
+            // If inside a tag this is not a word we need to correct or highlight, skip this match
+            if (insideTag) return match;
+
             //  If within a tag with an id that starts with NXTEhighlight... skip
             if (prefix > -1 && suffix > -1 && prefix < suffix) {
                 const tagContent = fullString.substring(prefix + 1, suffix);
@@ -306,6 +333,35 @@ function removeHighlight(id) {
     parent.removeChild(span);
   }
 }
+
+
+
+
+const editor = document.getElementById('editor');
+
+editor.addEventListener('input', async function(event) {
+    if (event.data === " " || event.data === "\u00A0") { // if spacebar is hit
+        const selection = window.getSelection();  // Get current selection and range
+        const range = selection.getRangeAt(0);
+        const marker = document.createElement('marker'); // Insert marker element at cursor position
+        marker.id = 'NXTEmarker';
+        range.insertNode(marker);
+
+        await checkAllWords();  //recheck the whole text
+
+        const newMarker = document.getElementById('NXTEmarker'); // Find the marker element
+        const newRange = document.createRange();// Create a new range at the marker's position
+        newRange.setStartAfter(newMarker);
+        newRange.setEndAfter(newMarker);
+        newMarker.remove(); // Remove the marker
+        selection.removeAllRanges(); // Set the new cursor position
+        selection.addRange(newRange);
+    }
+});
+
+
+
+
 
 
 
