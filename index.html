@@ -61,6 +61,7 @@
 <body>
 
 <button onclick="checkAllWords();">Check Spelling of all Words</button>
+<button onclick="checkSelectedWords();">Check Spelling of selected Words</button>
 
 <div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
     errror       errrors...    errror <br>
@@ -121,9 +122,6 @@ function getWord(event) {
     currentRange.setStart(textNode, startOffset);
     currentRange.setEnd(textNode, endOffset);
     
-    
-    
-
     if (word) {
         let response = ipcRenderer.sendSync('checkword', word);
         if (response.suggestions === null) {
@@ -227,21 +225,24 @@ document.addEventListener('click', function(event) {
 
 
 
-// function sendSelectedText() {
-//     const editor = document.getElementById('editor');
-//     const selection = window.getSelection();
-//     const range = selection.getRangeAt(0);
-//     const fragment = range.cloneContents();
-//     const div = document.createElement('div');
-//     div.appendChild(fragment);
-//     const selectedText = div.textContent || div.innerText;
+function checkSelectedWords() {
+    const editor = document.getElementById('editor');
+    const selection = window.getSelection();
+    const range = selection.getRangeAt(0);
+    const fragment = range.cloneContents();
+    const div = document.createElement('div');
+    div.appendChild(fragment);
+    const selectedText = div.textContent || div.innerText;
     
-//     // Send to backend if text is selected
-//     if (selectedText) {
-//         let response = ipcRenderer.sendSync('checktext', selectedText);
-//         console.log(response)
-//     }
-// }
+    // Send to backend if text is selected
+    if (selectedText) {
+        let response = ipcRenderer.sendSync('checktext', selectedText);
+        const misspelledWords = response.misspelledWords;
+        if (!misspelledWords.length) return;
+        highlightMisspelledWords(misspelledWords)
+       
+    }
+}
 
 
 
