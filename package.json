@@ -1,8 +1,13 @@
 {
-  "name": "electron-basic",
+  "name": "nodehun-electron",
   "version": "1.0.0",
   "description": "",
   "main": "main.js",
+  "author": {
+    "name": "Thomas Michael Weissel",
+    "email": "valueerror@gmail.com",
+    "url": "https://gitlab.com/valueerror"
+},
   "scripts": {
     "start": "electron ."
   },
