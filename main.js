@@ -8,6 +8,10 @@ const lt = require('@cantoo/node-languagetool')
 
 
 
+// https://github.com/schreiben/node-languagetool
+// https://github.com/schreiben/node-jre
+
+
 let language = "de"
 let affix = null;
 let dictionary = null;

@@ -61,7 +61,6 @@
 <body>
 
 <button onclick="checkAllWords();">Check Spelling of all Words</button>
-<button onclick="checkSelectedWords();">Check Spelling of selected Words</button>
 
 <div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
     errror       errrors...    errror <br>
@@ -262,6 +261,9 @@ async function checkAllWords(){
    
     // Verarbeiten der Antwort, um das fehlerhafte Wort zu extrahieren und Duplikate zu entfernen
     const uniqueWords = new Set(); // Ein Set, um die Einzigartigkeit der Wörter zu gewährleisten
+    console.log(response)
+    if (response && response.error) return
+    
     const results = response.filter(match => {
         const wrongWord = text.substring(match.offset, match.offset + match.length);
         if (!uniqueWords.has(wrongWord)) {
@@ -360,7 +362,15 @@ function highlightWords(positions) {
    
  });
 
+ document.getElementById('editor').addEventListener('scroll', function() {
+  const scrollY = this.scrollTop;
 
+  // Anpassen der Top-Position des Canvas an die Scroll-Position
+  document.getElementById('highlight-layer').style.top = -scrollY + 'px';
+
+  // Neuzeichnen der Highlights, angenommen Sie haben eine Funktion dafür
+  findAndHighlightWordsPositions(misspelledWords, textContainer); // Positionen neu berechnen
+});
 
 
 
