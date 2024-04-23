@@ -4,6 +4,10 @@ const path = require('path');
 const Nodehun = require('nodehun');
 const dictionaryPath = path.join( __dirname,'dictionaries');
 
+const lt = require('@cantoo/node-languagetool')
+
+
+
 let language = "de"
 let affix = null;
 let dictionary = null;
@@ -64,18 +68,31 @@ app.on('window-all-closed', function () {
 
 
 
-ipcMain.on('checktext', async (event, selectedText) => {
+ipcMain.on('checktext', async (event, text) => {
+
+    lt.check(text, 'en-US').then( misspelledWords => {
+        const results = misspelledWords.map(match => {
+            const wrongWord = text.substring(match.offset, match.offset + match.length);
+            return {
+                ...match,
+                wrongWord, // Füge das fehlerhafte Wort hinzu
+            };
+        });
+        event.returnValue =  results ;
+    })
+
+
     //console.log(`Received selected text: ${selectedText}`);
-    const words = selectedText.split(/[^a-zA-ZäöüÄÖÜ]+/); // Include special characters
-    const misspelledWords = [];
-    for (const word of words) {
-        const correct = await nodehun.spell(word);
-        if (!correct) {
-            misspelledWords.push(word);
-            console.log(word)
-        }
-    }
-    event.returnValue = { misspelledWords };
+    // const words = selectedText.split(/[^a-zA-ZäöüÄÖÜ]+/); // Include special characters
+    // const misspelledWords = [];
+    // for (const word of words) {
+    //     const correct = await nodehun.spell(word);
+    //     if (!correct) {
+    //         misspelledWords.push(word);
+    //         console.log(word)
+    //     }
+    // }
+    // event.returnValue = { misspelledWords };
 
 
 });

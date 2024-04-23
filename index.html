@@ -70,7 +70,7 @@
     Some editable text here with errrors... <br> 
     linebreaks and otherr stuff in here <b>bold text</b>
     <br><br> 
-    this one is inside a span element 
+    this one is inside a span element <span> wrongg</span>
     <br>
     And now a Table:
     <table>
@@ -86,13 +86,21 @@
 <div id="suggestion-menu" style="display:none; position:fixed;"></div>
 
  
-
+<canvas id="highlight-layer" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
 
 
 <script>
 
 let currentRange  = 0
 let word 
+
+
+const textContainer = document.getElementById('editor');
+const canvas = document.getElementById('highlight-layer');
+const ctx = canvas.getContext('2d');
+  
+let misspelledWords
+
 
 function getWord(event) {
     event.preventDefault(); // Prevent default context menu
@@ -186,33 +194,10 @@ function replaceWord(suggestion) {
     const afterWord = startContainer.textContent.substring(endWordOffset);
     startContainer.textContent = beforeWord + suggestion + afterWord;
 
-    // Update the range to select the newly inserted word
-    currentRange.setStart(startContainer, startWordOffset);
-    currentRange.setEnd(startContainer, startWordOffset + suggestion.length);
-
-    // Try to locate the highlight span by its unique ID
-    const wordRange = document.createRange();
-    wordRange.setStart(currentRange.startContainer, currentRange.startOffset);
-    wordRange.setEnd(currentRange.startContainer, currentRange.endOffset);
-
-    const spanId = getSpanIdFromRange(wordRange);
-    if (spanId) {
-      removeHighlight(spanId);
-    }
   }
 }
 
 
-function getSpanIdFromRange(range) {
-  let node = range.startContainer;
-  while (node && node.nodeType !== 1) {
-    node = node.parentNode;
-  }
-  if (node && node.id && node.id.startsWith("NXTEhighlight-")) {
-    return node.id;
-  }
-  return null;
-}
 
 
 
@@ -225,143 +210,155 @@ document.addEventListener('click', function(event) {
 
 
 
-function checkSelectedWords() {
-    const editor = document.getElementById('editor');
-    const selection = window.getSelection();
-    const range = selection.getRangeAt(0);
-    const fragment = range.cloneContents();
-    const div = document.createElement('div');
-    div.appendChild(fragment);
-    const selectedText = div.textContent || div.innerText;
-    
-    // Send to backend if text is selected
-    if (selectedText) {
-        let response = ipcRenderer.sendSync('checktext', selectedText);
-        const misspelledWords = response.misspelledWords;
-        if (!misspelledWords.length) return;
-        highlightMisspelledWords(misspelledWords)
-       
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
 
 
 async function checkAllWords(){
     const editor = document.getElementById('editor');
     const text = editor.textContent || editor.innerText;
+   
+// let jss = `{"code":200,"matches":[{"offset":1,"length":4,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},{"offset":5,"length":6,"message":"This sentence does not start with an uppercase letter","shortMessage":"","replacements":["Errror"],"ruleId":"UPPERCASE_SENTENCE_START","ruleDescription":"Checks that a sentence starts with an uppercase letter","ruleIssueType":"typographical","ruleCategoryId":"CASING","ruleCategoryName":"Capitalization"},{"offset":5,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":11,"length":7,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":18,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["errors"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":28,"length":4,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":32,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":38,"length":6,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":44,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horror"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":51,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":56,"length":8,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horrors","horrors s"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":67,"length":7,"message":"This sentence does not start with an uppercase letter","shortMessage":"","replacements":["Horrorr"],"ruleId":"UPPERCASE_SENTENCE_START","ruleDescription":"Checks that a sentence starts with an uppercase letter","ruleIssueType":"typographical","ruleCategoryId":"CASING","ruleCategoryName":"Capitalization"},{"offset":67,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horror","horrors","horror r"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":78,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horror"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":85,"length":7,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":125,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["errors"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":135,"length":7,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":142,"length":10,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["line breaks"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":157,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["other","others","other r"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":188,"length":6,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},{"offset":231,"length":2,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":233,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["wrong","wrongs","wrong g"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":240,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},{"offset":266,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":301,"length":14,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":321,"length":4,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["row","rows","Rowe","row w"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":325,"length":30,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":358,"length":12,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":373,"length":29,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":405,"length":12,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":420,"length":29,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":452,"length":12,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":467,"length":14,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":500,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["errors"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":511,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":519,"length":6,"message":"This sentence does not start with an uppercase letter","shortMessage":"","replacements":["Errror"],"ruleId":"UPPERCASE_SENTENCE_START","ruleDescription":"Checks that a sentence starts with an uppercase letter","ruleIssueType":"typographical","ruleCategoryId":"CASING","ruleCategoryName":"Capitalization"},
+// {"offset":519,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":526,"length":8,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["nothing","notching"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":549,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
+// {"offset":558,"length":10,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":[],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":569,"length":8,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":[],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":578,"length":10,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":[],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":589,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["ostrich"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":597,"length":3,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["on","won","non","son","van","ton","ion","Jon","con","Avon","vow","Mon","Lon","VOA","eon","Ron","Don","Hon","ON","Son","Van","don","hon","vol","yon","v on"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":601,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["Villa ch"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":609,"length":2,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["in","is","I","it","him","if","km","FM","am","cm","mm","IBM","Jim","PM","pm","rim","ID","IQ","id","IMF","dim","IMO","um","imp","aim","gm","vim","GM","Kim","Tim","AM","Am","BM","Cm","EM","Fm","HM","IA","IE","IL","IN","IT","IV","Ia","In","Io","Ir","It","M","MM","NM","Pm","QM","Sm","TM","Tm","Wm","em","i","ii","ism","iv","ix","m","mi","om","rm","i m"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
+// {"offset":612,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["Bauhaus"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"}]}
+// `
+//     console.log(JSON.parse(jss))
+
     const response = ipcRenderer.sendSync('checktext', text);
-    const misspelledWords = response.misspelledWords;
-    if (!misspelledWords.length) return;
-    highlightMisspelledWords(misspelledWords)
+
+   
+    // Verarbeiten der Antwort, um das fehlerhafte Wort zu extrahieren und Duplikate zu entfernen
+    const uniqueWords = new Set(); // Ein Set, um die Einzigartigkeit der Wörter zu gewährleisten
+    const results = response.filter(match => {
+        const wrongWord = text.substring(match.offset, match.offset + match.length);
+        if (!uniqueWords.has(wrongWord)) {
+            uniqueWords.add(wrongWord);
+            return true; // Behalte dieses Match, da das Wort noch nicht hinzugefügt wurde
+        }
+        return false; // Entferne dieses Match, da das Wort bereits vorhanden ist
+    }).map(match => {
+        // Nachdem Duplikate entfernt wurden, füge das fehlerhafte Wort hinzu
+        const wrongWord = text.substring(match.offset, match.offset + match.length);
+        return {
+            ...match,
+            wrongWord,
+        };
+    });
+
+    console.log(results)
+    if (!results.length) return;
+    misspelledWords = results   //save for repaint
+    findAndHighlightWordsPositions(results, textContainer);
+
 }
 
 
 
 
-async function highlightMisspelledWords(misspelledWords) {
-    const editor = document.getElementById('editor');
-    
-    // Remove all previous highlights
-    const highlights = document.querySelectorAll('.NXTEhighlight');
-    highlights.forEach(el => {
-        el.outerHTML = el.innerHTML;
-    });
 
-    let html = editor.innerHTML;
-   
-   
-    misspelledWords.forEach(word => {
-        const regex = new RegExp(`(?<=^|\\W)${word}(?=$|\\W)`, 'g');
-        let insideTag = false;
-        
-        html = html.replace(regex, (match, offset, fullString) => {
-            const prefix = fullString.lastIndexOf('<', offset);
-            const suffix = fullString.indexOf('>', offset);
 
-            // Check if we're inside an HTML tag (some real words are also html tags - we need to capture that edge case)
-            for(let i = offset; i >= 0; i--){
-                if (fullString[i] === '<') {
-                    insideTag = true;
-                    break;
-                }
-                if (fullString[i] === '>') {
-                    insideTag = false;
-                    break;
+
+
+
+
+
+
+
+
+
+function findAndHighlightWordsPositions(wordsToHighlight, element) {
+    if (!wordsToHighlight) return;
+
+    const nodeIterator = document.createNodeIterator(element, NodeFilter.SHOW_TEXT);
+    let textNode;
+    const positions = [];
+    while ((textNode = nodeIterator.nextNode())) {
+        const text = textNode.nodeValue;
+        wordsToHighlight.forEach(wordobject => {
+            word = wordobject.wrongWord
+            let startIndex = 0;
+            let index;
+            // Erstelle ein RegExp für das gesuchte Wort mit Wortgrenzen, um nur ganze Wörter zu matchen
+            const regex = new RegExp(`\\b${word}\\b`, 'g');
+            // Findet alle Übereinstimmungen im Text
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const range = document.createRange();
+                range.setStart(textNode, match.index);
+                range.setEnd(textNode, match.index + word.length);
+
+                const rects = range.getClientRects(); // Enthält die Positionen und Größen
+                if (rects.length > 0) {
+                    // Speichert die Positionen und Größen der gefundenen Wörter
+                    positions.push(...Array.from(rects).map(rect => ({
+                        left: rect.left,
+                        top: rect.top,
+                        width: rect.width,
+                        height: rect.height,
+                        word: word
+                    })));
                 }
             }
-            // If inside a tag this is not a word we need to correct or highlight, skip this match
-            if (insideTag) return match;
-
-            //  If within a tag with an id that starts with NXTEhighlight... skip
-            if (prefix > -1 && suffix > -1 && prefix < suffix) {
-                const tagContent = fullString.substring(prefix + 1, suffix);
-                // Check if 'span' and 'id=NXTEhighlight' appear within the same opening tag
-                if (/^span[^>]*id=['"]NXTEhighlight-/.test(tagContent)) { return match; }   //this is already highlighted - return match only without additional span elements
-            }
-            return `<span class='NXTEhighlight' id='NXTEhighlight-${uuidv4()}'>${match}</span>`;
         });
+    }
+    highlightWords(positions)
+}
+
+function highlightWords(positions) {
+    canvas.width = textContainer.offsetWidth;
+    canvas.height = textContainer.offsetHeight;
+    canvas.style.top = textContainer.offsetTop + 'px';
+    canvas.style.left = textContainer.offsetLeft + 'px';
+    ctx.clearRect(0, 0, canvas.width, canvas.height); // Vorheriges Highlighting löschen
+    positions.forEach(word => {
+        const adjustedLeft = word.left - textContainer.offsetLeft + window.scrollX;
+        const adjustedTop = word.top - textContainer.offsetTop + window.scrollY;
+
+        ctx.fillStyle = 'rgba(255, 0, 0, 0.3)'; // Farbe und Transparenz des Highlights
+        ctx.fillRect(adjustedLeft, adjustedTop, word.width, word.height); // Angepasste Position und Größe
+        console.log(word)
     });
-    editor.innerHTML = html;
 }
 
 
-function uuidv4() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    var r = Math.random() * 16 | 0,
-        v = c == 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-
-
-function removeHighlight(id) {
-  const span = document.getElementById(id);
-  if (span) {
-    const parent = span.parentNode;
-    while (span.firstChild) {
-      parent.insertBefore(span.firstChild, span);
-    }
-    parent.removeChild(span);
-  }
-}
-
-
-
-
-const editor = document.getElementById('editor');
-
-editor.addEventListener('input', async function(event) {
-    if (event.data === " " || event.data === "\u00A0") { // if spacebar is hit
-        const selection = window.getSelection();  // Get current selection and range
-        const range = selection.getRangeAt(0);
-        const marker = document.createElement('marker'); // Insert marker element at cursor position
-        marker.id = 'NXTEmarker';
-        range.insertNode(marker);
-
-        await checkAllWords();  //recheck the whole text
-
-        const newMarker = document.getElementById('NXTEmarker'); // Find the marker element
-        const newRange = document.createRange();// Create a new range at the marker's position
-        newRange.setStartAfter(newMarker);
-        newRange.setEndAfter(newMarker);
-        newMarker.remove(); // Remove the marker
-        selection.removeAllRanges(); // Set the new cursor position
-        selection.addRange(newRange);
-    }
-});
-
-
-
+// Event-Listener für Änderungen am contenteditable-Element
+ textContainer.addEventListener('input', () => {
+     const positions = findAndHighlightWordsPositions(misspelledWords, textContainer); // Positionen neu berechnen
+   
+ });
 
 
 

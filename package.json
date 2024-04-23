@@ -7,7 +7,7 @@
     "name": "Thomas Michael Weissel",
     "email": "valueerror@gmail.com",
     "url": "https://gitlab.com/valueerror"
-},
+  },
   "scripts": {
     "start": "electron ."
   },
@@ -15,6 +15,8 @@
     "electron": "^13.1.7"
   },
   "dependencies": {
+    "@cantoo/node-languagetool": "^0.5.1",
+    "njre": "^1.1.0",
     "nodehun": "^3.0.2"
   }
 }
