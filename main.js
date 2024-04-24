@@ -1,11 +1,29 @@
 import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'path';
-
-import { install, exec } from './njre-wrapper.js';
-
-
 import { fileURLToPath } from 'url';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const languageToolUrl = 'http://localhost:8081/v2/check';
+const language = 'en-US'; // Spracheinstellung
+
+
+import('node-jre').then(jre => {
+    const languageToolJarPath = path.join(__dirname, 'LanguageTool-6.3', 'languagetool-server.jar');
+    console.log("starting languagetool api on", languageToolUrl)
+
+    const process = jre.default.spawn(
+        ['java', '-cp', languageToolJarPath], // Klassenpfad
+        'org.languagetool.server.HTTPServer', // Hauptklasse der LanguageTool API
+        ['--port', '8081', '--allow-origin', '*'] // Zusätzliche Argumente, z.B. Port und CORS-Erlaubnis
+    );
+
+    process.stdout.on('data', data => {  console.log('LanguageTool Output:', data.toString());  });
+    process.stderr.on('data', data => {  console.error('LanguageTool Error:', data.toString()); });
+    process.on('exit', code => { console.log(`LanguageTool exited with code ${code}`); });
+})
+.catch(err => { console.error('Error loading node-jre module:', err);});
+
+
 
 
 let mainWindow = null;
@@ -15,7 +33,8 @@ function createWindow() {
         width: 1200,
         height: 600,
         webPreferences: {
-            preload: `${__dirname}/preload.js`,
+            contextIsolation: true,
+            preload: path.join(__dirname, 'preload.js'),
             spellcheck: false
         }
     });
@@ -35,10 +54,7 @@ app.on('window-all-closed', function () {
 
 
 
-
-
-
- ipcMain.on('checkword', async (event, selectedWord) => {
+ipcMain.on('checkword', async (event, selectedWord) => {
     console.log(`Received selected text: ${selectedWord}`);
     const suggestions = await nodehun.suggest(selectedWord)
     console.log(suggestions)
@@ -47,46 +63,23 @@ app.on('window-all-closed', function () {
 
 
 
-
-ipcMain.on('checktext', async (event, text) => {
-    lt.check(text, 'en-US').then( misspelledWords => {
-        const results = misspelledWords.map(match => {
-            const wrongWord = text.substring(match.offset, match.offset + match.length);
-            return {
-                ...match,
-                wrongWord, // Füge das fehlerhafte Wort hinzu
-            };
+ipcMain.handle('checktext', async (event, text) => {
+    try {
+        const response = await fetch(languageToolUrl, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+            body: new URLSearchParams({ text: text, language: language}).toString() 
         });
-        event.returnValue =  results ;
-    })
+        if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`);   }
+        const data = await response.json();
+        return data.matches
+    } catch (error) {
+        console.error('Error sending text to LanguageTool:', error);
+        return error.message   ;
+    }
 });
 
 
 
 
-
-
-
-
-// Pfad zum LanguageTool JAR
-const languageToolJarPath = path.join('LanguageTool-6.3', 'languagetool-server.jar');
-
-
-
-// Installieren und verwenden einer spezifischen Java-Version, z.B. Java 11
-install('11').then(() => {
-    // LanguageTool Server starten
-    exec([
-      '-cp', languageToolJarPath,
-      'org.languagetool.server.HTTPServer',
-      '--port', '8081'
-    ]).then(result => {
-      console.log('LanguageTool server started successfully');
-      console.log('Output:', result.stdout);
-    }).catch(err => {
-      console.error('Error starting LanguageTool server:', err);
-    });
-  }).catch(err => {
-    console.error('Error installing Java:', err);
-  });
 

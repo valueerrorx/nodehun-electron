@@ -55,13 +55,11 @@
         border-collapse: collapse;
         padding:2px;
     }
-
 </style>
 </head>
 <body>
 
 <button onclick="checkAllWords();">Check Spelling of all Words</button>
-
 <div id="editor" contenteditable="true" oncontextmenu="getWord(event)">
     errror       errrors...    errror <br>
     horrdor     horrorss.  horrorr... horrdor <br>
@@ -71,25 +69,42 @@
     <br><br> 
     this one is inside a span element <span> wrongg</span>
     <br>
-
 </div>
 <div id="suggestion-menu" style="display:none; position:fixed;"></div>
-
- 
 <canvas id="highlight-layer" style="position: absolute; top: 0; left: 0; pointer-events: none;"></canvas>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <script>
 
-let currentRange  = 0
-let word 
-
-
 const textContainer = document.getElementById('editor');
 const canvas = document.getElementById('highlight-layer');
 const ctx = canvas.getContext('2d');
-  
+
+let currentRange  = 0
+let word 
 let misspelledWords
+
+
+
 
 
 function getWord(event) {
@@ -131,17 +146,14 @@ function getWord(event) {
     }
 }
 
-
 // Function to display suggestions
 function showSuggestions(x, y, suggestions) {
     const menu = document.getElementById("suggestion-menu");
     menu.style.display = "block";
     menu.style.left = x + 'px';
     menu.style.top = y + 'px';
-
     // Clear existing menu items
     menu.innerHTML = '';
-
     // Populate new suggestions
     suggestions.forEach(suggestion => {
         const item = document.createElement("div");
@@ -155,9 +167,6 @@ function showSuggestions(x, y, suggestions) {
         menu.appendChild(item);
     });
 }
-
-
-
 
 function replaceWord(suggestion) {
   if (currentRange) {
@@ -178,20 +187,12 @@ function replaceWord(suggestion) {
         break;
       }
     }
-
     // Replace the word
     const beforeWord = startContainer.textContent.substring(0, startWordOffset);
     const afterWord = startContainer.textContent.substring(endWordOffset);
     startContainer.textContent = beforeWord + suggestion + afterWord;
-
   }
 }
-
-
-
-
-
-
 // Hide suggestion menu when clicking elsewhere
 document.addEventListener('click', function(event) {
     const menu = document.getElementById("suggestion-menu");
@@ -202,18 +203,23 @@ document.addEventListener('click', function(event) {
 
 
 
+
+
+
+
+
+
 async function checkAllWords(){
     const editor = document.getElementById('editor');
     const text = editor.textContent || editor.innerText;
-
-    const response = ipcRenderer.sendSync('checktext', text);
-
-    // Verarbeiten der Antwort, um das fehlerhafte Wort zu extrahieren und Duplikate zu entfernen
-    const uniqueWords = new Set(); // Ein Set, um die Einzigartigkeit der Wörter zu gewährleisten
-    console.log(response)
+    
+    const response = await ipcRenderer.invoke('checktext', text);
     if (response && response.error) return
     
-    const results = response.filter(match => {
+    // Verarbeiten der Antwort, um das fehlerhafte Wort zu extrahieren und Duplikate zu entfernen
+    const uniqueWords = new Set(); // Ein Set, um die Einzigartigkeit der Wörter zu gewährleisten
+    
+    misspelledWords = response.filter(match => {
         const wrongWord = text.substring(match.offset, match.offset + match.length);
         if (!uniqueWords.has(wrongWord)) {
             uniqueWords.add(wrongWord);
@@ -228,12 +234,10 @@ async function checkAllWords(){
             wrongWord,
         };
     });
-
-    console.log(results)
-    if (!results.length) return;
-    misspelledWords = results   //save for repaint
-    findAndHighlightWordsPositions(results, textContainer);
-
+    if (!misspelledWords.length) return;
+    console.log(misspelledWords)
+    
+    findAndHighlightWordsPositions(misspelledWords, textContainer);
 }
 
 
@@ -255,43 +259,45 @@ function findAndHighlightWordsPositions(wordsToHighlight, element) {
 
     const nodeIterator = document.createNodeIterator(element, NodeFilter.SHOW_TEXT);
     let textNode;
-    const positions = [];
-    while ((textNode = nodeIterator.nextNode())) {
-        const text = textNode.nodeValue;
-        wordsToHighlight.forEach(wordobject => {
-            console.log(wordobject)
-            if (wordobject.ruleIssueType == "typographical"){ wordobject.color = "rgba(146, 43, 33 , 0.3)" }
-            else if (wordobject.ruleIssueType == "whitespace"){ wordobject.color = "rgba( 249, 231, 159, 0.5)"}
-            else if (wordobject.ruleIssueType == "misspelling"){ wordobject.color = "rgba( 211, 84, 0, 0.3)"}
-            else {wordobject.color = "rgba( 108, 52, 131, 0.3)"}
 
-            word = wordobject.wrongWord
-            let startIndex = 0;
-            let index;
-            // Erstelle ein RegExp für das gesuchte Wort mit Wortgrenzen, um nur ganze Wörter zu matchen
-            const regex = new RegExp(`\\b${word}\\b`, 'g');
-            // Findet alle Übereinstimmungen im Text
+    const wordsMap = new Map(); // Speichert alle Vorkommen jedes Wortes
+    while ((textNode = nodeIterator.nextNode())) {   // Durchlaufe alle Textknoten und sammle Vorkommen der zu markierenden Wörter
+        const text = textNode.nodeValue;
+        wordsToHighlight.forEach(word => {
+            const regex = new RegExp(`\\b${word.wrongWord}\\b`, 'g');
             let match;
             while ((match = regex.exec(text)) !== null) {
-                const range = document.createRange();
-                range.setStart(textNode, match.index);
-                range.setEnd(textNode, match.index + word.length);
-
-                const rects = range.getClientRects(); // Enthält die Positionen und Größen
-                if (rects.length > 0) {
-                    // Speichert die Positionen und Größen der gefundenen Wörter
-                    positions.push(...Array.from(rects).map(rect => ({
-                        left: rect.left,
-                        top: rect.top,
-                        width: rect.width,
-                        height: rect.height,
-                        word: word,
-                        color: wordobject.color
-                    })));
-                }
+                if (!wordsMap.has(word)) { wordsMap.set(word, []); }
+                wordsMap.get(word).push({ node: textNode, index: match.index });
             }
         });
     }
+
+    const positions = [];
+    wordsMap.forEach((occurrences, word) => {   // Berechne die Positionen für jedes Wort nur einmal
+        if (word.rule.issueType == "typographical") { word.color = "rgba(146, 43, 33 , 0.3)"; }
+        else if (word.rule.issueType == "whitespace") { word.color = "rgba( 249, 231, 159, 0.5)"; }
+        else if (word.rule.issueType == "misspelling") { word.color = "rgba( 211, 84, 0, 0.3)"; }
+        else { word.color = "rgba( 108, 52, 131, 0.3)"; }
+
+        occurrences.forEach(({ node, index }) => {
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + word.wrongWord.length);
+
+            const rects = range.getClientRects();
+            if (rects.length > 0) {
+                positions.push(...Array.from(rects).map(rect => ({
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    word: word.wrongWord,
+                    color: word.color
+                })));
+            }
+        });
+    });
     highlightWords(positions)
 }
 
@@ -304,7 +310,6 @@ function highlightWords(positions) {
     positions.forEach(word => {
         const adjustedLeft = word.left - textContainer.offsetLeft + window.scrollX;
         const adjustedTop = word.top - textContainer.offsetTop + window.scrollY;
-
         ctx.fillStyle = word.color; // Farbe und Transparenz des Highlights
         ctx.fillRect(adjustedLeft, adjustedTop, word.width, word.height); // Angepasste Position und Größe
     });
@@ -313,18 +318,14 @@ function highlightWords(positions) {
 
 // Event-Listener für Änderungen am contenteditable-Element
  textContainer.addEventListener('input', () => {
-     const positions = findAndHighlightWordsPositions(misspelledWords, textContainer); // Positionen neu berechnen
-   
+    findAndHighlightWordsPositions(misspelledWords, textContainer); // Positionen neu berechnen
  });
 
+
  document.getElementById('editor').addEventListener('scroll', function() {
-  const scrollY = this.scrollTop;
-
-  // Anpassen der Top-Position des Canvas an die Scroll-Position
-  document.getElementById('highlight-layer').style.top = -scrollY + 'px';
-
-  // Neuzeichnen der Highlights, angenommen Sie haben eine Funktion dafür
-  findAndHighlightWordsPositions(misspelledWords, textContainer); // Positionen neu berechnen
+    const scrollY = this.scrollTop;
+    document.getElementById('highlight-layer').style.top = -scrollY + 'px';   // Anpassen der Top-Position des Canvas an die Scroll-Position
+    findAndHighlightWordsPositions(misspelledWords, textContainer); // Positionen neu berechnen
 });
 
 

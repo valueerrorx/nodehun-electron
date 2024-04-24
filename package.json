@@ -18,6 +18,7 @@
   "dependencies": {
     "@cantoo/node-languagetool": "^0.5.1",
     "njre": "^1.1.0",
+    "node-jre": "^0.2.3",
     "nodehun": "^3.0.2",
     "nodemon": "^3.1.0"
   }

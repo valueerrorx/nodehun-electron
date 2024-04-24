@@ -1,0 +1,6 @@
+{
+    "ignore": ["*.test.js", "tests/", "docs/"],
+    "watch": ["."],
+    "exec": "electron .",
+    "ext": "js,json,html"
+  }
