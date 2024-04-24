@@ -3,20 +3,22 @@
   "version": "1.0.0",
   "description": "",
   "main": "main.js",
+  "type": "module",
   "author": {
     "name": "Thomas Michael Weissel",
     "email": "valueerror@gmail.com",
     "url": "https://gitlab.com/valueerror"
   },
   "scripts": {
-    "start": "electron ."
+    "dev": "nodemon --exec electron ."
   },
   "devDependencies": {
-    "electron": "^13.1.7"
+    "electron": "^30.0.1"
   },
   "dependencies": {
     "@cantoo/node-languagetool": "^0.5.1",
     "njre": "^1.1.0",
-    "nodehun": "^3.0.2"
+    "nodehun": "^3.0.2",
+    "nodemon": "^3.1.0"
   }
 }

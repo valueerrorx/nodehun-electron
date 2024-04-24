@@ -1,44 +1,12 @@
-const { app, BrowserWindow, ipcMain, Menu, MenuItem} = require('electron');
-const fs = require('fs');
-const path = require('path');
-const Nodehun = require('nodehun');
-const dictionaryPath = path.join( __dirname,'dictionaries');
+import { app, BrowserWindow, ipcMain } from 'electron';
+import path from 'path';
 
-const lt = require('@cantoo/node-languagetool')
+import { install, exec } from './njre-wrapper.js';
 
 
+import { fileURLToPath } from 'url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// https://github.com/schreiben/node-languagetool
-// https://github.com/schreiben/node-jre
-
-
-let language = "de"
-let affix = null;
-let dictionary = null;
-
-if (language === "en") {
-    affix       = fs.readFileSync(path.join(dictionaryPath, 'en_US.aff'))
-    dictionary  = fs.readFileSync(path.join(dictionaryPath, 'en_US.dic'))
-}
-else if (language === "de"){
-    affix       = fs.readFileSync(path.join(dictionaryPath, 'de_DE_frami.aff'))
-    dictionary  = fs.readFileSync(path.join(dictionaryPath, 'de_DE_frami.dic'))
-}
-else if (language === "it"){
-    affix       = fs.readFileSync(path.join(dictionaryPath, 'it_IT.aff'))
-    dictionary  = fs.readFileSync(path.join(dictionaryPath, 'it_IT.dic'))
-}
-else if (language === "fr"){
-    affix       = fs.readFileSync(path.join(dictionaryPath, 'fr.aff'))
-    dictionary  = fs.readFileSync(path.join(dictionaryPath, 'fr.dic'))
-}
-else if (language === "es"){
-    affix       = fs.readFileSync(path.join(dictionaryPath, 'es_ES.aff'))
-    dictionary  = fs.readFileSync(path.join(dictionaryPath, 'es_ES.dic'))
-}
-
-
-const nodehun  = new Nodehun(affix, dictionary)
 
 let mainWindow = null;
 function createWindow() {
@@ -62,6 +30,14 @@ app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') app.quit();
 });
 
+
+
+
+
+
+
+
+
  ipcMain.on('checkword', async (event, selectedWord) => {
     console.log(`Received selected text: ${selectedWord}`);
     const suggestions = await nodehun.suggest(selectedWord)
@@ -73,7 +49,6 @@ app.on('window-all-closed', function () {
 
 
 ipcMain.on('checktext', async (event, text) => {
-
     lt.check(text, 'en-US').then( misspelledWords => {
         const results = misspelledWords.map(match => {
             const wrongWord = text.substring(match.offset, match.offset + match.length);
@@ -84,20 +59,34 @@ ipcMain.on('checktext', async (event, text) => {
         });
         event.returnValue =  results ;
     })
-
-
-    //console.log(`Received selected text: ${selectedText}`);
-    // const words = selectedText.split(/[^a-zA-ZäöüÄÖÜ]+/); // Include special characters
-    // const misspelledWords = [];
-    // for (const word of words) {
-    //     const correct = await nodehun.spell(word);
-    //     if (!correct) {
-    //         misspelledWords.push(word);
-    //         console.log(word)
-    //     }
-    // }
-    // event.returnValue = { misspelledWords };
-
-
 });
+
+
+
+
+
+
+
+
+// Pfad zum LanguageTool JAR
+const languageToolJarPath = path.join('LanguageTool-6.3', 'languagetool-server.jar');
+
+
+
+// Installieren und verwenden einer spezifischen Java-Version, z.B. Java 11
+install('11').then(() => {
+    // LanguageTool Server starten
+    exec([
+      '-cp', languageToolJarPath,
+      'org.languagetool.server.HTTPServer',
+      '--port', '8081'
+    ]).then(result => {
+      console.log('LanguageTool server started successfully');
+      console.log('Output:', result.stdout);
+    }).catch(err => {
+      console.error('Error starting LanguageTool server:', err);
+    });
+  }).catch(err => {
+    console.error('Error installing Java:', err);
+  });
 

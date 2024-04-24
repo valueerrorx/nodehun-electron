@@ -71,16 +71,7 @@
     <br><br> 
     this one is inside a span element <span> wrongg</span>
     <br>
-    And now a Table:
-    <table>
-        <tr>            <td> First row </td>            <td> First roww </td>        </tr>
-        <tr>            <td>2,1</td>            <td>2,2</td>        </tr>
-        <tr>            <td>3,1</td>            <td>3,2</td>        </tr>
-        <tr>            <td>4,1</td>            <td>4,2</td>        </tr>
-    </table>
-    And some other errrors... errror? <b>errror</b> nothhing to see here! 
-    <br><br>
-    Ordentlich örttlich überlebenn östlich von Villach im bauhaus!
+
 </div>
 <div id="suggestion-menu" style="display:none; position:fixed;"></div>
 
@@ -214,51 +205,9 @@ document.addEventListener('click', function(event) {
 async function checkAllWords(){
     const editor = document.getElementById('editor');
     const text = editor.textContent || editor.innerText;
-   
-// let jss = `{"code":200,"matches":[{"offset":1,"length":4,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},{"offset":5,"length":6,"message":"This sentence does not start with an uppercase letter","shortMessage":"","replacements":["Errror"],"ruleId":"UPPERCASE_SENTENCE_START","ruleDescription":"Checks that a sentence starts with an uppercase letter","ruleIssueType":"typographical","ruleCategoryId":"CASING","ruleCategoryName":"Capitalization"},{"offset":5,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":11,"length":7,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":18,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["errors"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":28,"length":4,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":32,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":38,"length":6,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":44,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horror"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":51,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":56,"length":8,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horrors","horrors s"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":67,"length":7,"message":"This sentence does not start with an uppercase letter","shortMessage":"","replacements":["Horrorr"],"ruleId":"UPPERCASE_SENTENCE_START","ruleDescription":"Checks that a sentence starts with an uppercase letter","ruleIssueType":"typographical","ruleCategoryId":"CASING","ruleCategoryName":"Capitalization"},{"offset":67,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horror","horrors","horror r"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":78,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["horror"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":85,"length":7,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":125,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["errors"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":135,"length":7,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":142,"length":10,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["line breaks"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":157,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["other","others","other r"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":188,"length":6,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},{"offset":231,"length":2,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":233,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["wrong","wrongs","wrong g"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},{"offset":240,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},{"offset":266,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":301,"length":14,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":321,"length":4,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["row","rows","Rowe","row w"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":325,"length":30,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":358,"length":12,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":373,"length":29,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":405,"length":12,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":420,"length":29,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":452,"length":12,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":467,"length":14,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":500,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["errors"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":511,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":519,"length":6,"message":"This sentence does not start with an uppercase letter","shortMessage":"","replacements":["Errror"],"ruleId":"UPPERCASE_SENTENCE_START","ruleDescription":"Checks that a sentence starts with an uppercase letter","ruleIssueType":"typographical","ruleCategoryId":"CASING","ruleCategoryName":"Capitalization"},
-// {"offset":519,"length":6,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["error"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":526,"length":8,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["nothing","notching"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":549,"length":5,"message":"Possible typo: you repeated a whitespace","shortMessage":"","replacements":[" "],"ruleId":"WHITESPACE_RULE","ruleDescription":"Whitespace repetition (bad formatting)","ruleIssueType":"whitespace","ruleCategoryId":"MISC","ruleCategoryName":"Miscellaneous"},
-// {"offset":558,"length":10,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":[],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":569,"length":8,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":[],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":578,"length":10,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":[],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":589,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["ostrich"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":597,"length":3,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["on","won","non","son","van","ton","ion","Jon","con","Avon","vow","Mon","Lon","VOA","eon","Ron","Don","Hon","ON","Son","Van","don","hon","vol","yon","v on"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":601,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["Villa ch"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":609,"length":2,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["in","is","I","it","him","if","km","FM","am","cm","mm","IBM","Jim","PM","pm","rim","ID","IQ","id","IMF","dim","IMO","um","imp","aim","gm","vim","GM","Kim","Tim","AM","Am","BM","Cm","EM","Fm","HM","IA","IE","IL","IN","IT","IV","Ia","In","Io","Ir","It","M","MM","NM","Pm","QM","Sm","TM","Tm","Wm","em","i","ii","ism","iv","ix","m","mi","om","rm","i m"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"},
-// {"offset":612,"length":7,"message":"Possible spelling mistake found","shortMessage":"Spelling mistake","replacements":["Bauhaus"],"ruleId":"MORFOLOGIK_RULE_EN_US","ruleDescription":"Possible spelling mistake","ruleIssueType":"misspelling","ruleCategoryId":"TYPOS","ruleCategoryName":"Possible Typo"}]}
-// `
-//     console.log(JSON.parse(jss))
 
     const response = ipcRenderer.sendSync('checktext', text);
 
-   
     // Verarbeiten der Antwort, um das fehlerhafte Wort zu extrahieren und Duplikate zu entfernen
     const uniqueWords = new Set(); // Ein Set, um die Einzigartigkeit der Wörter zu gewährleisten
     console.log(response)
@@ -310,6 +259,12 @@ function findAndHighlightWordsPositions(wordsToHighlight, element) {
     while ((textNode = nodeIterator.nextNode())) {
         const text = textNode.nodeValue;
         wordsToHighlight.forEach(wordobject => {
+            console.log(wordobject)
+            if (wordobject.ruleIssueType == "typographical"){ wordobject.color = "rgba(146, 43, 33 , 0.3)" }
+            else if (wordobject.ruleIssueType == "whitespace"){ wordobject.color = "rgba( 249, 231, 159, 0.5)"}
+            else if (wordobject.ruleIssueType == "misspelling"){ wordobject.color = "rgba( 211, 84, 0, 0.3)"}
+            else {wordobject.color = "rgba( 108, 52, 131, 0.3)"}
+
             word = wordobject.wrongWord
             let startIndex = 0;
             let index;
@@ -330,7 +285,8 @@ function findAndHighlightWordsPositions(wordsToHighlight, element) {
                         top: rect.top,
                         width: rect.width,
                         height: rect.height,
-                        word: word
+                        word: word,
+                        color: wordobject.color
                     })));
                 }
             }
@@ -349,9 +305,8 @@ function highlightWords(positions) {
         const adjustedLeft = word.left - textContainer.offsetLeft + window.scrollX;
         const adjustedTop = word.top - textContainer.offsetTop + window.scrollY;
 
-        ctx.fillStyle = 'rgba(255, 0, 0, 0.3)'; // Farbe und Transparenz des Highlights
+        ctx.fillStyle = word.color; // Farbe und Transparenz des Highlights
         ctx.fillRect(adjustedLeft, adjustedTop, word.width, word.height); // Angepasste Position und Größe
-        console.log(word)
     });
 }
 
