@@ -307,7 +307,9 @@ export default {
             canvas : null,
             ctx : null,
             text: null,
-            currentLTword:""
+            currentLTword:"",
+            currentLTwordPos:null,
+            LTpositions: []
 
         }
     },
@@ -642,30 +644,20 @@ export default {
             }
         },
         showLTword(word){
-          
-            
             this.currentLTword = word.wrongWord
-            let positions = this.updateLTHighlights()
-
-           
-            const currentLTwordpos = positions.find(obj => obj.word === this.currentLTword);
-            console.log(currentLTwordpos)
-            //set scrolltop
-            document.getElementById('editormaincontainer').style.top = currentLTwordpos.top
+            this.updateLTHighlights()
+            
+            if(this.currentLTwordpos){
+                console.log(this.currentLTwordpos.top)
+                document.getElementById('editormaincontainer').scrollTop = this.currentLTwordpos.top
+            }
         },
 
         updateLTHighlights(){
             let positions = this.findWordPositions()
+            if(this.currentLTword){this.currentLTwordpos = positions.find(obj => obj.word === this.currentLTword) }
             this.highlightWords(positions)
-            return positions
         },
-        updateLTHighlightsOnscroll(){
-            const scrollY = this.scrollTop;
-            document.getElementById('highlight-layer').style.top = -scrollY + 'px';   // Anpassen der Top-Position des Canvas an die Scroll-Position
-            this.updateLTHighlights()
-        },
-
-
 
 
         zoomin(){
@@ -717,7 +709,7 @@ export default {
         activateSpellcheck(){
             if (this.serverstatus.spellcheck || this.allowspellcheck) {
                 console.log("[activateSpellcheck] spellcheck activated")
-                document.addEventListener('input', this.checkAllWordsOnSpacebar)  // do a spellcheck when the user hits space
+               // document.addEventListener('input', this.checkAllWordsOnSpacebar)  // do a spellcheck when the user hits space
                 if (this.serverstatus.suggestions || (this.allowspellcheck && this.allowspellcheck.suggestions)){
                     console.log("[activateSpellcheck] suggestions activated")
                     document.addEventListener('click', this.hideSpellcheckMenu); // Hide suggestion menu when clicking elsewhere
@@ -725,11 +717,11 @@ export default {
                 } 
             }
             this.spellcheck = true
-            this.checkAllWords()
+            //this.checkAllWords()
         },
         deactivateSpellcheck(){
             this.editorcontentcontainer.removeEventListener('contextmenu', this.getWord );
-            document.removeEventListener('input', this.checkAllWordsOnSpacebar)
+           // document.removeEventListener('input', this.checkAllWordsOnSpacebar)
             this.removeAllHighlightsByClass()
             this.spellcheck = false
         },
@@ -814,7 +806,7 @@ export default {
                     })
                     .configure({ lowlight }),
                 ],
-                content: `Die änderung ist Ängstlich vor der Rechtschrebprüfung. rechtschreiben ist schwer. Grammatik wird dem Schülern leichtfallen.`,         
+                content: `Die änderung ist Ängstlich vor der Rechtschrebprüfung. .<br><br><br><br><br><br><br><br><br><br><br><br><br><br>Und hier Unten geht eis weiter mit dem fehlerbehateten Texxt. <br><br><br><br><br><br><br> <br><br><br><br><br><br><br>`,    
             });
         }
     },
@@ -912,7 +904,7 @@ export default {
     
        
 
-        document.getElementById('editormaincontainer').addEventListener('scroll', this.updateLTHighlightsOnscroll);
+        document.getElementById('editormaincontainer').addEventListener('scroll', this.updateLTHighlights);
     
     },
     beforeMount(){ },
@@ -922,8 +914,10 @@ export default {
         */
         this.editorcontentcontainer.removeEventListener('keydown', this.insertSpaceInsteadOfTab)
         this.editorcontentcontainer.removeEventListener('contextmenu', this.getWord );
-        document.removeEventListener('input', this.checkAllWordsOnSpacebar)
+       // document.removeEventListener('input', this.checkAllWordsOnSpacebar)
  
+        document.getElementById('editormaincontainer').removeEventListener('scroll', this.updateLTHighlights);
+
         document.removeEventListener('click', this.hideSpellcheckMenu);
         this.editorcontentcontainer.removeEventListener('mouseup',  this.getSelectedTextInfo );
         

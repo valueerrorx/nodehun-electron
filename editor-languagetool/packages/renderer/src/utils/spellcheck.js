@@ -28,11 +28,11 @@
         this.canvas = document.getElementById('highlight-layer');
         this.ctx = this.canvas.getContext('2d');
 
-        this.text = this.editor.getHTML(); 
+        this.text = this.editor.getText(); 
 
         const response = await ipcRenderer.invoke('checktext', this.text);
         if (response && response.error) return
-        
+
         // Verarbeiten der Antwort, um das fehlerhafte Wort zu extrahieren und Duplikate zu entfernen
         const uniqueWords = new Set(); // Ein Set, um die Einzigartigkeit der Wörter zu gewährleisten
         
@@ -52,9 +52,8 @@
             };
         });
         if (!this.misspelledWords.length) return;
-        //console.log(this.misspelledWords)
+      
         let positions = this.findWordPositions();
-        //console.log(positions)
         this.highlightWords(positions)
       
     }
@@ -63,7 +62,7 @@
 
     
     function findWordPositions() {
-        if (!this.misspelledWords) return;
+        if (!this.misspelledWords || !this.textContainer) return;
         const nodeIterator = document.createNodeIterator(this.textContainer, NodeFilter.SHOW_TEXT);
         let textNode;
 
@@ -91,45 +90,30 @@
                 const range = document.createRange();
                 range.setStart(node, index);
                 range.setEnd(node, index + word.wrongWord.length);
-
                 const rects = range.getClientRects();
-         
-                let containerrect = this.textContainer.getBoundingClientRect()
-            
                 if (rects.length > 0) {
-                    const containerRect = this.textContainer.getBoundingClientRect();
-                    const style = window.getComputedStyle(this.textContainer);
-                    const paddingTop = parseFloat(style.paddingTop);
-                    const paddingLeft = parseFloat(style.paddingLeft);
-                    const borderLeft = parseFloat(style.borderLeftWidth); // Wenn Border vorhanden ist
-                    const borderTop = parseFloat(style.borderTopWidth); // Wenn Border vorhanden ist
-    
                     positions.push(...Array.from(rects).map(rect => ({
-                        left: rect.left  + this.textContainer.scrollLeft - borderLeft,
-                        top: rect.top + this.textContainer.scrollTop  + borderTop,
+                        left: rect.left,
+                        top: rect.top,
                         width: rect.width,
                         height: rect.height,
                         word: word.wrongWord,
                         color: word.color
-                      
-                       
                     })));
                 }
-
-
-
             });
         });
         return positions
     }
 
     function highlightWords(positions) {
-
+        
         this.canvas.width = this.textContainer.offsetWidth;
         this.canvas.height = this.textContainer.offsetHeight;
         this.canvas.style.top = this.textContainer.offsetTop + 'px';
         this.canvas.style.left = this.textContainer.offsetLeft + 'px';
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); // Vorheriges Highlighting löschen
+        
         positions.forEach(word => {
             let height = 3
             let translate = word.height
