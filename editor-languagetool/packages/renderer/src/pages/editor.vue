@@ -157,13 +157,19 @@
 
 
     <div id="languagetool">
-        <div v-for="entry in misspelledWords" :key="entry.wrongWord" class="error-entry">
-            <div :style="{ backgroundColor: entry.color }" class="color-circle"></div>
-            <button class="error-word" @click="handleWordClick(entry.wrongWord)">{{ entry.wrongWord }}</button>
-            <div>{{ entry.message}}</div>
 
-            <div class="replacement">{{ entry.replacements[0].value }}</div>
+        <div id="lttoggle" @click="toggleLTSidebar()"><img src="/src/assets/img/svg/autocorrection.svg" class="" width="22" height="22" ></div>
+        <button title="run spellcheck" @click="checkAllWords()" class="btn btn-info p-1 pe-2 m-2 mb-1 btn-sm"><img src="/src/assets/img/svg/games-solve.svg" class="" width="22" height="22" > Überprüfen </button>
+       
+        <div class="ltscrollarea">
+            <div v-for="entry in misspelledWords" :key="entry.wrongWord" class="error-entry">
+                <div :style="{ backgroundColor: entry.color }" class="color-circle"></div>
+                <button class="error-word" @click="showLTword(entry)">{{ entry.wrongWord }}</button>
+                <div>{{ entry.message}}</div>
 
+                <div class="replacement">{{ entry.replacements[0].value }}</div>
+
+            </div>
         </div>
     </div>
 
@@ -301,6 +307,7 @@ export default {
             canvas : null,
             ctx : null,
             text: null,
+            currentLTword:""
 
         }
     },
@@ -376,6 +383,10 @@ export default {
                 sel.removeAllRanges();
                 sel.addRange(range);
             }
+
+            if(this.allowspellcheck){
+                this.updateLTHighlights()
+            }
         },
         rgbToHex(rgb) {
             const [r, g, b] = rgb.match(/\d+/g).map(Number);
@@ -401,8 +412,6 @@ export default {
             this.serverstatus =  getinfo.serverstatus
 
 
-            console.log(this.misspelledWords)
-     
             this.allowspellcheck = true 
 
             if (!this.focus){  this.entrytime = new Date().getTime()}
@@ -618,6 +627,47 @@ export default {
                 didOpen: () => { this.$swal.showLoading() }
             })
         },
+
+
+
+        toggleLTSidebar(){
+            let ltdiv = document.getElementById(`languagetool`)
+            if (ltdiv.style.right == "0px"){
+                ltdiv.style.right = "-252px";
+                ltdiv.style.boxShadow = "-2px 1px 2px rgba(0,0,0,0)";
+            }
+            else {
+                ltdiv.style.right = "0px"
+                ltdiv.style.boxShadow = "-2px 1px 2px rgba(0,0,0,0.2)";
+            }
+        },
+        showLTword(word){
+          
+            
+            this.currentLTword = word.wrongWord
+            let positions = this.updateLTHighlights()
+
+           
+            const currentLTwordpos = positions.find(obj => obj.word === this.currentLTword);
+            console.log(currentLTwordpos)
+            //set scrolltop
+            document.getElementById('editormaincontainer').style.top = currentLTwordpos.top
+        },
+
+        updateLTHighlights(){
+            let positions = this.findWordPositions()
+            this.highlightWords(positions)
+            return positions
+        },
+        updateLTHighlightsOnscroll(){
+            const scrollY = this.scrollTop;
+            document.getElementById('highlight-layer').style.top = -scrollY + 'px';   // Anpassen der Top-Position des Canvas an die Scroll-Position
+            this.updateLTHighlights()
+        },
+
+
+
+
         zoomin(){
             if (this.zoom < 4) this.zoom += 0.1
             document.getElementById(`editorcontainer`).style.zoom = this.zoom
@@ -859,6 +909,11 @@ export default {
         this.editorcontentcontainer = document.getElementById('editorcontent');        
         this.editorcontentcontainer.addEventListener('mouseup',  this.getSelectedTextInfo );   // show amount of words and characters
         this.editorcontentcontainer.addEventListener('keydown', this.insertSpaceInsteadOfTab)   //this changes the tab behaviour and allows tabstops    
+    
+       
+
+        document.getElementById('editormaincontainer').addEventListener('scroll', this.updateLTHighlightsOnscroll);
+    
     },
     beforeMount(){ },
     beforeUnmount() {
@@ -1168,25 +1223,44 @@ Other Styles
     position: fixed;
     z-index: 100000;
     width: 250px;
-    height: 80vh;
-    right: 0px;
-    top: 160px;
+    height: 70vh;
+    right: -252px;
+    top: 180px;
     border-top-left-radius: 10px;
     border-bottom-left-radius: 10px;
-    background-color: rgba(33, 37, 41, 0.5);
-    overflow: auto;
-    overflow-x: hidden;
-    box-shadow: -2px 2px 8px rgba(0,0,0,0.5);
+    background-color: var(--bs-gray-100);
+    box-shadow: -2px 1px 2px rgba(0,0,0,0);
+    transition: .3s;
 }
 
+#lttoggle {
+    position: absolute;
+    margin-left: -40px;
+    margin-top: 44px;
+    padding: 10px;
+  
+  
+    background-color: var(--bs-gray-100);
+    box-shadow: -2px 1px 2px rgba(0,0,0,0.2);
+    width: 40px;
+    height: 45px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+}
 
+#languagetool .ltscrollarea {
+    height: 90%;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
 
 #languagetool .error-entry {
   margin: 10px;
   padding: 10px;
   border-radius: 8px;
-  background-color: rgb(238,238,250);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  background-color: var(--bs-light-border-subtle);
+
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   font-size: 0.8em;
 }
 
@@ -1217,7 +1291,6 @@ Other Styles
     
     border-radius: 0px;
 }
-
 
 
 

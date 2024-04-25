@@ -131,10 +131,15 @@
         this.canvas.style.left = this.textContainer.offsetLeft + 'px';
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); // Vorheriges Highlighting löschen
         positions.forEach(word => {
+            let height = 3
+            let translate = word.height
+          
+            if (word.word == this.currentLTword){ height= height+word.height+3; translate = -3; }
+
             const adjustedLeft = word.left - this.textContainer.offsetLeft + window.scrollX;
             const adjustedTop = word.top - this.textContainer.offsetTop + window.scrollY;
             this.ctx.fillStyle = word.color; // Farbe und Transparenz des Highlights
-            this.ctx.fillRect(adjustedLeft, adjustedTop, word.width, word.height); // Angepasste Position und Größe
+            this.ctx.fillRect(adjustedLeft, adjustedTop+translate, word.width, height); // Angepasste Position und Größe
         });
     }
         
