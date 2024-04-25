@@ -154,21 +154,19 @@
             <canvas id="highlight-layer"></canvas>
         </div>
     </div>
+   
 
-
+    
     <div id="languagetool">
-
-        <div id="lttoggle" @click="toggleLTSidebar()"><img src="/src/assets/img/svg/autocorrection.svg" class="" width="22" height="22" ></div>
-        <button title="run spellcheck" @click="checkAllWords()" class="btn btn-info p-1 pe-2 m-2 mb-1 btn-sm"><img src="/src/assets/img/svg/games-solve.svg" class="" width="22" height="22" > Überprüfen </button>
-       
+        <div id="ltcheck" @click=" toggleLTSidebar(); checkAllWords();">
+            <img src="/src/assets/img/svg/eye-fill.svg" class="darkgreen" width="22" height="22" >
+        </div>
         <div class="ltscrollarea">
             <div v-for="entry in misspelledWords" :key="entry.wrongWord" class="error-entry">
                 <div :style="{ backgroundColor: entry.color }" class="color-circle"></div>
                 <button class="error-word" @click="showLTword(entry)">{{ entry.wrongWord }}</button>
                 <div>{{ entry.message}}</div>
-
                 <div class="replacement">{{ entry.replacements[0].value }}</div>
-
             </div>
         </div>
     </div>
@@ -632,24 +630,37 @@ export default {
 
 
 
+
+
+
+
+
+
+
+
+
         toggleLTSidebar(){
             let ltdiv = document.getElementById(`languagetool`)
+            let ltcheck = document.getElementById('ltcheck')
             if (ltdiv.style.right == "0px"){
-                ltdiv.style.right = "-252px";
+                ltdiv.style.right = "-282px";
                 ltdiv.style.boxShadow = "-2px 1px 2px rgba(0,0,0,0)";
+                ltcheck.innerHTML= `<img src="/src/assets/img/svg/eye-fill.svg" class="darkgreen"  width="22" height="22" > Lt`
             }
             else {
                 ltdiv.style.right = "0px"
                 ltdiv.style.boxShadow = "-2px 1px 2px rgba(0,0,0,0.2)";
+                ltcheck.innerHTML= `<img src="/src/assets/img/svg/eye-slash-fill.svg" class="darkred" width="22" height="22" > Lt`
             }
         },
         showLTword(word){
             this.currentLTword = word.wrongWord
+            let maincontainer = document.getElementById('editormaincontainer')
+            maincontainer.scrollTop = 0
             this.updateLTHighlights()
-            
             if(this.currentLTwordpos){
-                console.log(this.currentLTwordpos.top)
-                document.getElementById('editormaincontainer').scrollTop = this.currentLTwordpos.top
+                maincontainer.scrollTop = this.currentLTwordpos.top  //needs to steps.. makes no sense at all.. tf?
+                maincontainer.scrollTop = this.currentLTwordpos.top - maincontainer.scrollTop
             }
         },
 
@@ -1213,50 +1224,78 @@ Other Styles
     pointer-events: none;
 }
 
-#languagetool{
+#languagetool {
     position: fixed;
-    z-index: 100000;
-    width: 250px;
-    height: 70vh;
-    right: -252px;
-    top: 180px;
-    border-top-left-radius: 10px;
-    border-bottom-left-radius: 10px;
+    z-index: 100000; 
+    width: 280px;
+    height: 100vh;
+    right: -282px;
+    top: 74px;
+    /* border-top-left-radius: 10px; */
+    /* border-bottom-left-radius: 10px; */
     background-color: var(--bs-gray-100);
-    box-shadow: -2px 1px 2px rgba(0,0,0,0);
-    transition: .3s;
+    box-shadow: -2px 1px 2px rgba(0, 0, 0, 0);
+    transition: 0.3s;
+    /* padding-top: 160px; */
+    padding: 6px;
+    padding-bottom: 100px;
 }
 
-#lttoggle {
+
+#ltcheck {
     position: absolute;
-    margin-left: -40px;
-    margin-top: 44px;
+    margin-left: -76px;
+    margin-top: 130px;
     padding: 10px;
-  
-  
     background-color: var(--bs-gray-100);
     box-shadow: -2px 1px 2px rgba(0,0,0,0.2);
-    width: 40px;
+    width: 70px;
     height: 45px;
     border-top-left-radius: 10px;
     border-bottom-left-radius: 10px;
+    cursor: pointer;
+    color:#616161
+}
+#ltcheck:hover{
+    background-color: var(--bs-gray-200);
+}
+#ltcheck img{
+    vertical-align: bottom;
+
 }
 
 #languagetool .ltscrollarea {
-    height: 90%;
+    height: calc(100vh - 74px);
     overflow-x: hidden;
     overflow-y: auto;
+    position: absolute;
+    top: 0px;
+    padding-top: 20px;
+    padding-bottom: 20px;
 }
+
 
 #languagetool .error-entry {
   margin: 10px;
   padding: 10px;
   border-radius: 8px;
-  background-color: var(--bs-light-border-subtle);
-
+  background-color:   rgb(238, 238, 250);
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   font-size: 0.8em;
 }
+
+#languagetool .error-entry:hover {
+  background-color:   rgba(238, 238, 250, 0.508);
+}
+
+.darkgreen {
+    filter: invert(36%) sepia(100%) saturate(2200%) hue-rotate(95deg) brightness(75%);
+}
+.darkred {
+    filter: invert(28%) sepia(99%) saturate(7476%) hue-rotate(345deg) brightness(65%);
+
+}
+
 
 #languagetool .error-word {
  

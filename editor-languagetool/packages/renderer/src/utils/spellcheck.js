@@ -23,7 +23,13 @@
     async function checkAllWords(){
         // const editor = document.getElementById('editor');
         // const text = editor.textContent || editor.innerText;
-    
+
+        if (this.misspelledWords.length > 0){ 
+            this.misspelledWords= []
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); // Vorheriges Highlighting löschen
+            return 
+        }
+      
         this.textContainer =  document.querySelector('#editorcontent > div');
         this.canvas = document.getElementById('highlight-layer');
         this.ctx = this.canvas.getContext('2d');
